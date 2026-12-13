@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EER Diagram - AppleStoreDB</title>
+<style>
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font-family:"Segoe UI",Arial,sans-serif;color:#1f2937;background:#f3f4f6}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 14px;background:#fff;border-bottom:1px solid #d1d5db}
+header h1{font-size:16px;margin:0;flex:1;min-width:140px}
+button{padding:5px 10px;border:1px solid #9ca3af;background:#fff;border-radius:6px;cursor:pointer;font-size:13px}
+button:hover{background:#eef2ff}
+#z1{min-width:56px}
+#wrap{flex:1;overflow:auto}
+#stage{position:relative}
+#canvas{position:absolute;left:0;top:0;transform-origin:0 0;background-color:#fff;background-image:linear-gradient(#eceef2 1px,transparent 1px),linear-gradient(90deg,#eceef2 1px,transparent 1px);background-size:20px 20px}
+#svg{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
+.t{position:absolute;width:300px;background:#fff;border:1.5px solid #5b7fa6;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:11px;z-index:2;cursor:move;user-select:none;touch-action:none}
+.t.hot{border-color:#374151;box-shadow:0 0 0 3px rgba(55,65,81,.2)}
+.t.drag{box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:3}
+.t h2{margin:0;height:28px;line-height:28px;padding:0 10px;font-size:13px;background:#a9c4de;border-radius:4px 4px 0 0}
+.r{display:flex;align-items:center;gap:6px;height:20px;padding:0 8px;font-family:Consolas,monospace;transition:background .15s}
+.k{width:24px;font-size:9px;font-weight:700;font-style:normal;text-align:center;border-radius:3px;line-height:13px}
+.PK{background:#d97706;color:#fff}
+.FK{background:#2563eb;color:#fff}
+.n{flex:1;white-space:nowrap}
+.ty{color:#6b7280;font-size:10px;white-space:nowrap}
+.pad{height:4px}
+.rel{transition:opacity .15s}
+.rel .ln{fill:none;stroke:#374151;stroke-width:1.6;stroke-dasharray:7 5}
+.rel .cf path{fill:none;stroke:#374151;stroke-width:1.6}
+.rel .ar{fill:#374151;display:none}
+.arrows .rel .ar{display:inline}
+.arrows .cf{display:none}
+.rel.on .ln{stroke:var(--c);stroke-width:3}
+.rel.on .cf path{stroke:var(--c);stroke-width:2.6}
+.rel.on .ar{fill:var(--c)}
+.focus .rel{opacity:.12}
+.focus .rel.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h3>Di chuột để di chuyển các bảng và xem quan hệ giữa các bảng.</h3>
+  <button id="zo" title="Thu nhỏ">−</button>
+  <button id="z1" title="Về 100%">100%</button>
+  <button id="zi" title="Phóng to">+</button>
+  <button id="fit">Vừa khung</button>
+  <button id="sym">Đổi ký hiệu: chân chim ⇄ mũi tên</button>
+  <button id="reset">Đặt lại bố cục</button>
+</header>
+<div id="wrap">
+  <div id="stage">
+    <div id="canvas">
+      <svg id="svg"></svg>
+    </div>
+  </div>
+</div>
+<script>
+const W=300, CW=1412, CH=948;
+const COL=['#e11d48','#2563eb','#16a34a','#9333ea','#ea580c'];
+const T=[
+{n:'Account',f:[['PK','account_id','INT'],['','username','VARCHAR(50)'],['','password','VARCHAR(255)'],['','role','ENUM'],['','is_active','BOOLEAN']]},
+{n:'StoreEmployee',f:[['PK','employee_id','INT'],['FK','account_id','INT'],['','full_name','VARCHAR(255)'],['','pin','VARCHAR(255)'],['','is_active','BOOLEAN']]},
+{n:'invoice',f:[['PK','invoice_id','INT'],['','invoice_number','VARCHAR(50)'],['FK','customer_id','INT'],['FK','employee_id','INT'],['','status','ENUM'],['','created_at','TIMESTAMP'],['','paid_at','TIMESTAMP'],['','cancelled_at','TIMESTAMP'],['','cancellation_reason','TEXT'],['','subtotal','DECIMAL(15,2)'],['','invoice_discount_amount','DECIMAL(15,2)'],['','total_pay','DECIMAL(15,2)']]},
+{n:'customer',f:[['PK','customer_id','INT'],['','full_name','VARCHAR(255)'],['','phone_number','VARCHAR(15)'],['','created_at','TIMESTAMP']]},
+{n:'InvoiceDetail',f:[['PK','invoice_detail_id','INT'],['FK','invoice_id','INT'],['FK','device_id','VARCHAR(50)'],['','original_selling_price','DECIMAL(15,2)'],['','device_discount_amount','DECIMAL(15,2)'],['','final_amount','DECIMAL(15,2)'],['FK','receipt_id','INT'],['','condition_at_sale','TEXT'],['','warranty_months','INT']]},
+{n:'DeviceCost',f:[['PK','receipt_id','INT'],['FK','device_id','VARCHAR(50)'],['','received_at','DATE'],['','inventory_cost','DECIMAL(15,2)'],['','purchase_source','VARCHAR(100)'],['','receipt_type','ENUM']]},
+{n:'Device',f:[['PK','device_id','INT'],['','device_identifier','VARCHAR(50)'],['FK','variant_id','INT'],['','condition_description','TEXT'],['','selling_price','DECIMAL(15,2)'],['','status','ENUM']]},
+{n:'Product_Variant',f:[['PK','variant_id','INT'],['FK','product_id','INT'],['','sku','VARCHAR(255)'],['','color','VARCHAR(50)'],['','storage_gb','INT'],['','ram_gb','INT'],['','chip','VARCHAR(50)'],['','screen_size','DECIMAL(4,2)']]},
+{n:'Product',f:[['PK','product_id','INT'],['','product_type','VARCHAR(25)'],['','model_name','VARCHAR(255)']]},
+{n:'Discount',f:[['PK','discount_id','INT'],['','discount_scope','ENUM'],['FK','product_id','INT'],['FK','variant_id','INT'],['FK','device_id','INT'],['','discount_type','ENUM'],['','discount_value','DECIMAL(15,2)'],['','valid_from','DATETIME'],['','valid_to','DATETIME'],['','is_active','BOOLEAN']]},
+{n:'WarrantyExchange',f:[['PK','exchange_id','INT'],['FK','old_device_id','INT'],['FK','new_device_id','INT'],['FK','invoice_detail_id','INT'],['FK','employee_id','INT'],['','exchange_date','DATETIME'],['','exchange_reason','TEXT']]}
+];
+// Bố cục 4 cột: cột x = 40, 384, 728, 1072
+const P0=[[40,40],[40,231],[384,40],[728,40],[384,371],[728,371],[1072,371],[1072,562],[1072,813],[728,582],[728,180]];
+// [bảng cha (phía 1), bảng con (phía N), [[cột cha, cột con], ...]]
+const R=[
+[0,1,[['account_id','account_id']]],
+[1,2,[['employee_id','employee_id']]],
+[3,2,[['customer_id','customer_id']]],
+[2,4,[['invoice_id','invoice_id']]],
+[5,4,[['receipt_id','receipt_id'],['device_id','device_id']]],
+[6,5,[['device_id','device_id']]],
+[7,6,[['variant_id','variant_id']]],
+[8,7,[['product_id','product_id']]],
+[8,9,[['product_id','product_id']]],
+[7,9,[['variant_id','variant_id']]],
+[6,9,[['device_id','device_id']]],
+[6,10,[['device_id','old_device_id'],['device_id','new_device_id']]],
+[4,10,[['invoice_detail_id','invoice_detail_id']]],
+[1,10,[['employee_id','employee_id']]]
+];
+T.forEach((t,i)=>{t.x=P0[i][0];t.y=P0[i][1]});
+
+const wrap=document.getElementById('wrap'),stage=document.getElementById('stage');
+const cv=document.getElementById('canvas'),svg=document.getElementById('svg');
+cv.style.width=CW+'px';cv.style.height=CH+'px';
+svg.setAttribute('width',CW);svg.setAttribute('height',CH);
+let hot=-1,S=1;
+
+// Thu phóng: kích thước vùng cuộn đổi theo S, bảng không đổi cỡ chữ ở 100%
+function setZoom(z){
+  S=Math.min(1.6,Math.max(0.7,z));
+  stage.style.width=CW*S+'px';
+  stage.style.height=CH*S+'px';
+  cv.style.transform='scale('+S+')';
+  document.getElementById('z1').textContent=Math.round(S*100)+'%';
+}
+function fit(){setZoom(Math.min(1,(wrap.clientWidth-24)/CW,(wrap.clientHeight-24)/CH))}
+
+const rowEls=[];
+const els=T.map(t=>{
+  const d=document.createElement('div');
+  d.className='t';
+  d.innerHTML='<h2>'+t.n+'</h2>'+t.f.map(([k,n,ty])=>`<div class="r"><i class="k ${k}">${k}</i><span class="n">${n}</span><span class="ty">${ty}</span></div>`).join('')+'<div class="pad"></div>';
+  cv.appendChild(d);
+  rowEls.push([...d.querySelectorAll('.r')]);
+  return d;
+});
+const H=els.map(d=>d.offsetHeight);
+
+const C=i=>({x:T[i].x+W/2,y:T[i].y+H[i]/2});
+// điểm giao của đoạn từ tâm bảng i tới (tx,ty) với biên hình chữ nhật
+const edge=(i,tx,ty)=>{
+  const c=C(i),dx=tx-c.x,dy=ty-c.y;
+  const s=Math.min(dx?W/2/Math.abs(dx):1e9,dy?H[i]/2/Math.abs(dy):1e9);
+  return{x:c.x+dx*s,y:c.y+dy*s};
+};
+
+function draw(){
+  // 1. Các quan hệ của bảng đang hover: mỗi quan hệ một màu
+  const colOf={};
+  let n=0;
+  R.forEach(([a,b],k)=>{if(a===hot||b===hot)colOf[k]=COL[n++]});
+
+  // 2. Khóa tương ứng ở cả hai bảng sáng cùng màu với quan hệ
+  const st=T.map(()=>({}));
+  const mark=(t,name,c)=>{
+    const i=T[t].f.findIndex(f=>f[1]===name);
+    if(i<0)return;
+    const arr=st[t][i]=st[t][i]||[];
+    if(!arr.includes(c))arr.push(c);
+  };
+  for(const k in colOf){
+    const [a,b,cols]=R[k];
+    for(const [pc,cc] of cols){mark(a,pc,colOf[k]);mark(b,cc,colOf[k])}
+  }
+  rowEls.forEach(rs=>rs.forEach(r=>{r.style.background='';r.style.fontWeight='';r.style.boxShadow=''}));
+  st.forEach((m,t)=>{
+    for(const [i,cs] of Object.entries(m)){
+      const r=rowEls[t][i];
+      r.style.background=cs[0]+'33';
+      r.style.fontWeight='700';
+      r.style.boxShadow=cs.map((c,j)=>`inset ${4*(j+1)}px 0 0 ${c}`).join(',');
+    }
+  });
+
+  // 3. Vẽ quan hệ: chân chim ở phía N, vạch đôi ở phía 1
+  const q=p=>p.x.toFixed(1)+','+p.y.toFixed(1);
+  let g='';
+  const order=[...R.keys()].sort((i,j)=>(i in colOf)-(j in colOf));
+  for(const k of order){
+    const [a,b]=R[k];
+    const on=k in colOf;
+    const p1=edge(a,C(b).x,C(b).y), p2=edge(b,C(a).x,C(a).y);
+    const L=Math.hypot(p2.x-p1.x,p2.y-p1.y), dx=(p2.x-p1.x)/L, dy=(p2.y-p1.y)/L;
+    const pt=(p,u,o)=>({x:p.x+dx*u-dy*o, y:p.y+dy*u+dx*o}); // u: dọc theo đường, o: vuông góc
+    const bar=u=>`M${q(pt(p1,u,7))}L${q(pt(p1,u,-7))}`;
+    const ap=pt(p2,-12,0);
+    const cf=`M${q(ap)}L${q(pt(p2,0,7))}M${q(ap)}L${q(p2)}M${q(ap)}L${q(pt(p2,0,-7))}`;
+    g+=`<g class="rel${on?' on':''}"${on?` style="--c:${colOf[k]}"`:''}><path class="ln" d="M${q(p1)}L${q(p2)}"/><g class="cf"><path d="${bar(6)}${bar(10)}${cf}"/></g><polygon class="ar" points="${q(p2)} ${q(pt(p2,-10,5))} ${q(pt(p2,-10,-5))}"/></g>`;
+  }
+  svg.innerHTML=g;
+  svg.setAttribute('class',hot>=0?'focus':'');
+  els.forEach((d,i)=>{
+    d.style.left=T[i].x+'px';
+    d.style.top=T[i].y+'px';
+    d.classList.toggle('hot',i===hot);
+  });
+}
+
+els.forEach((d,i)=>{
+  let s=null;
+  d.addEventListener('pointerdown',e=>{
+    s={x:T[i].x,y:T[i].y,mx:e.clientX,my:e.clientY};
+    d.setPointerCapture(e.pointerId);
+    d.classList.add('drag');
+    e.preventDefault();
+  });
+  d.addEventListener('pointermove',e=>{
+    if(!s)return;
+    // chia cho S để kéo đúng tỉ lệ khi đang thu phóng
+    T[i].x=Math.min(CW-W,Math.max(0,s.x+(e.clientX-s.mx)/S));
+    T[i].y=Math.min(CH-H[i],Math.max(0,s.y+(e.clientY-s.my)/S));
+    draw();
+  });
+  const up=()=>{s=null;d.classList.remove('drag')};
+  d.addEventListener('pointerup',up);
+  d.addEventListener('pointercancel',up);
+  d.addEventListener('mouseenter',()=>{hot=i;draw()});
+  d.addEventListener('mouseleave',()=>{if(!s){hot=-1;draw()}});
+});
+
+document.getElementById('zo').onclick=()=>setZoom(S/1.1);
+document.getElementById('zi').onclick=()=>setZoom(S*1.1);
+document.getElementById('z1').onclick=()=>setZoom(1);
+document.getElementById('fit').onclick=fit;
+document.getElementById('sym').onclick=()=>cv.classList.toggle('arrows');
+document.getElementById('reset').onclick=()=>{T.forEach((t,i)=>{t.x=P0[i][0];t.y=P0[i][1]});draw()};
+wrap.addEventListener('wheel',e=>{
+  if(e.ctrlKey){e.preventDefault();setZoom(S*(e.deltaY<0?1.1:1/1.1))}
+},{passive:false});
+
+fit();
+draw();
+</script>
+</body>
+</html>
