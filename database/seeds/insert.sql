@@ -308,7 +308,7 @@ INSERT INTO device (device_identifier , variant_id, condition_description, selli
 -- 5 iPhone 17 Pro Max
 -- 63 IP17PM-256-OR-VNA: 3 máy
 ('350201209856640', 63, 'New seal, Full box', 33490000, 'AVAILABLE'),
-('355426446138222', 63, 'New seal, Full box', 33490000, 'AVAILABLE'),
+('355426446138222', 63, 'Battery 98%, good physical condition, Fully functional', 33000000, 'AVAILABLE'),
 ('358708031905629', 63, 'New seal, Full box', 32490000, 'SOLD'),
 -- 66 IP17PM-256-SL-VNA: 2 máy
 ('357020208691755', 66, 'Battery 94%, good physical condition, Fully functional', 30490000, 'AVAILABLE'),
@@ -453,11 +453,6 @@ INSERT INTO DeviceCost (device_id, received_at, inventory_cost, purchase_source,
 (43, '2026-07-14', 25500000, 'Customer', 'CUSTOMER_BUYBACK'), -- Open box, used - AVAILABLE | Pin 90%,    selling 30,000,000
 -- cửa hàng mua lại máy khách đã mua của cửa hàng 
 
--- khách mua máy ngày 13 sau đó hoàn lại vào ngày 14
-(25, '2026-07-14', 29470000, 'Customer', 'CUSTOMER_RETURN'),
- -- khách mua máy ví dụ để đi tặng nhưng kh nhận nên khách muốn trả lại chẳng hạn hay là khách kh có nhu cầu nữa... - AVAILABLE 
-
-
 (5,  '2026-07-15', 14390000, 'Supplier', 'INITIAL_PURCHASE'), -- New seal, Full box - AVAILABLE | selling 15,990,000
 (8,  '2026-07-15', 19570000, 'Supplier', 'INITIAL_PURCHASE'), -- New seal, Full box - AVAILABLE | selling 21,990,000
 (17, '2026-07-15', 20920000, 'Supplier', 'INITIAL_PURCHASE'), -- New seal, Full box - AVAILABLE | selling 22,990,000
@@ -478,6 +473,9 @@ INSERT INTO DeviceCost (device_id, received_at, inventory_cost, purchase_source,
 
 (47, '2026-08-02', 14680000, 'Customer', 'CUSTOMER_BUYBACK'), -- Open box, used - AVAILABLE | Open box,   selling 16,490,000
 (22, '2026-08-09', 33110000, 'Customer', 'CUSTOMER_BUYBACK'), -- Open box, used - AVAILABLE | Open box,   selling 36,790,000
+-- cửa hàng mua lại máy khách đã mua của cửa hàng  
+(25, '2026-08-14', 28470000, 'Customer', 'CUSTOMER_BUYBACK'), -- Open box, used - AVAILABLE | Pin 98%  selling 33,000,000
+
 (6,  '2026-08-15', 23480000, 'Supplier', 'INITIAL_PURCHASE'), -- New seal, Full box - AVAILABLE | selling 26,990,000
 (10, '2026-08-15', 21490000, 'Supplier', 'INITIAL_PURCHASE'), -- New seal, Full box - AVAILABLE | selling 24,990,000
 (19, '2026-08-15', 27580000, 'Supplier', 'INITIAL_PURCHASE'), -- New seal, Full box - AVAILABLE | selling 30,990,000
@@ -650,7 +648,7 @@ INSERT INTO Invoice
 --      (CUSTOMER_TRADE_IN, giá nhập 25,510,000), không trừ vào hóa đơn này
 ('INV-20260627-01', 14, 4, 'Paid', '2026-06-27 15:00:00', '2026-06-27 15:35:00', 37290000, 0, 37290000),
 
--- [16] Mai Xuân Quý (customer 15) -- 1 máy: device 25 (ngày 14/07 khách trả lại: CUSTOMER_RETURN, receipt 38)
+-- [16] Mai Xuân Quý (customer 15) -- 1 máy: device 25 (ngày 14/08 khách bán lại cho cửa hàng: CUSTOMER_BUYBACK, receipt 38)
 ('INV-20260713-01', 15, 7, 'Paid', '2026-07-13 11:45:00', '2026-07-13 11:58:00', 33490000, 0, 33490000),
 
 -- [17] Phan Anh Dũng (customer 9) -- 1 máy: device 58
@@ -660,58 +658,58 @@ INSERT INTO Invoice
 
 
 INSERT INTO InvoiceDetail
-    (invoice_id, device_id, original_selling_price, device_discount_amount, final_amount, receipt_id, condition_at_sale) VALUES
+    (invoice_id, device_id, original_selling_price, device_discount_amount, final_amount, receipt_id, condition_at_sale, warranty_months) VALUES
 
 -- Hóa đơn 1 (INV-20260212-01) -- Nguyễn Văn An
-(1, 2,  13690000, 0, 13690000, 1,  'New seal, Full box'),   -- nhập kho 2026-02-10 (receipt 1)
+(1, 2,  13690000, 0, 13690000, 1,  'New seal, Full box', 12),   -- nhập kho 2026-02-10 (receipt 1)
 
 -- Hóa đơn 2 (INV-20260215-01) -- Trần Thị Bích Ngọc
-(2, 15, 22990000, 0, 22990000, 2,  'New seal, Full box'),   -- nhập kho 2026-02-10 (receipt 2)
-(2, 44, 14990000, 0, 14990000, 6,  'New seal, Full box'),   -- nhập kho 2026-02-10 (receipt 6)
+(2, 15, 22990000, 0, 22990000, 2,  'New seal, Full box', 12),   -- nhập kho 2026-02-10 (receipt 2)
+(2, 44, 14990000, 0, 14990000, 6,  'New seal, Full box', 12),   -- nhập kho 2026-02-10 (receipt 6)
 
 -- Hóa đơn 3 (INV-20260225-01) -- Lê Hoàng Minh
-(3, 1,  11990000, 0, 11990000, 8,  'Battery 95%, good physical condition, Fully functional'), -- nhập kho 2026-02-18 (receipt 8, CUSTOMER_BUYBACK)
+(3, 1,  11990000, 0, 11990000, 8,  'Battery 95%, good physical condition, Fully functional', 6), -- nhập kho 2026-02-18 (receipt 8, CUSTOMER_BUYBACK)
 
 -- Hóa đơn 4 (INV-20260302-01) -- Phạm Quốc Huy
-(4, 30, 48490000, 0, 48490000, 5,  'New seal, Full box'),   -- nhập kho 2026-02-10 (receipt 5)
+(4, 30, 48490000, 0, 48490000, 5,  'New seal, Full box', 12),   -- nhập kho 2026-02-10 (receipt 5)
 
 -- Hóa đơn 5 (INV-20260308-01) -- Đặng Thị Mai Anh
-(5, 12, 25000000, 0, 25000000, 9,  'Battery 96%, good physical condition, Fully functional'), -- nhập kho 2026-02-27 (receipt 9, CUSTOMER_BUYBACK)
+(5, 12, 25000000, 0, 25000000, 9,  'Battery 96%, good physical condition, Fully functional', 6), -- nhập kho 2026-02-27 (receipt 9, CUSTOMER_BUYBACK)
 
 -- Hóa đơn 6 (INV-20260315-01) -- Bùi Đức Thắng
-(6, 4,  15000000, 0, 15000000, 10, 'Open box'),             -- nhập kho 2026-03-06 (receipt 10, CUSTOMER_BUYBACK)
+(6, 4,  15000000, 0, 15000000, 10, 'Open box', 6),             -- nhập kho 2026-03-06 (receipt 10, CUSTOMER_BUYBACK)
 
 -- Hóa đơn 7 (INV-20260318-01) -- Hoàng Gia Bảo
-(7, 11, 27770000, 0, 27770000, 11, 'New seal, Full box'),   -- nhập kho 2026-03-10 (receipt 11)
-(7, 16, 25490000, 0, 25490000, 12, 'New seal, Full box'),   -- nhập kho 2026-03-10 (receipt 12)
+(7, 11, 27770000, 0, 27770000, 11, 'New seal, Full box', 12),   -- nhập kho 2026-03-10 (receipt 11)
+(7, 16, 25490000, 0, 25490000, 12, 'New seal, Full box', 12),   -- nhập kho 2026-03-10 (receipt 12)
 
 -- Hóa đơn 8 (INV-20260322-01) -- Ngô Thanh Tùng -- GIẢM GIÁ 1,000,000 (Discount id 1, variant 63)
-(8, 26, 33490000, 1000000, 32490000, 13, 'New seal, Full box'), -- nhập kho 2026-03-10 (receipt 13)
+(8, 26, 33490000, 1000000, 32490000, 13, 'New seal, Full box', 12), -- nhập kho 2026-03-10 (receipt 13)
 
 -- Hóa đơn 9 (INV-20260325-01) -- Phan Anh Dũng (lần 1)
-(9, 38, 27990000, 0, 27990000, 14, 'New seal, Full box'),   -- nhập kho 2026-03-10 (receipt 14, INITIAL_PURCHASE; không dùng receipt 69 vì đó là phiếu trade-in sau này)
+(9, 38, 27990000, 0, 27990000, 14, 'New seal, Full box', 12),   -- nhập kho 2026-03-10 (receipt 14, INITIAL_PURCHASE; không dùng receipt 69 vì đó là phiếu trade-in sau này)
 
 -- Hóa đơn 10 (INV-20260328-01) -- Đỗ Thị Lan Phương
-(10, 34, 84490000, 0, 84490000, 15, 'New seal, Full box'),  -- nhập kho 2026-03-10 (receipt 15)
+(10, 34, 84490000, 0, 84490000, 15, 'New seal, Full box', 12),  -- nhập kho 2026-03-10 (receipt 15)
 
 -- Hóa đơn 11 (INV-20260405-01) -- Vũ Minh Khôi
-(11, 54, 25990000, 0, 25990000, 16, 'New seal, Full box'),  -- nhập kho 2026-03-10 (receipt 16)
+(11, 54, 25990000, 0, 25990000, 16, 'New seal, Full box', 24),  -- nhập kho 2026-03-10 (receipt 16)
 
 -- Hóa đơn 12 (INV-20260410-01) -- Ngô Thanh Tùng (lần 2)
-(12, 60, 31990000, 0, 31990000, 17, 'New seal, Full box'),  -- nhập kho 2026-03-10 (receipt 17)
+(12, 60, 31990000, 0, 31990000, 17, 'New seal, Full box', 24),  -- nhập kho 2026-03-10 (receipt 17)
 
 -- Hóa đơn 13 (INV-20260420-01) -- Dương Tuấn Kiệt
-(13, 43, 34190000, 0, 34190000, 4,  'New seal, Full box'),  -- nhập kho 2026-02-10 (receipt 4, INITIAL_PURCHASE; không dùng receipt 37 là phiếu buyback sau này)
+(13, 43, 34190000, 0, 34190000, 4,  'New seal, Full box', 12),  -- nhập kho 2026-02-10 (receipt 4, INITIAL_PURCHASE; không dùng receipt 37 là phiếu buyback sau này)
 
 -- Hóa đơn 14 (INV-20260512-01) -- Lý Ngọc Diệp
-(14, 57, 34990000, 0, 34990000, 18, 'New seal, Full box'),  -- nhập kho 2026-03-10 (receipt 18, INITIAL_PURCHASE; không dùng receipt 53 là phiếu buyback sau này)
+(14, 57, 34990000, 0, 34990000, 18, 'New seal, Full box', 24),  -- nhập kho 2026-03-10 (receipt 18, INITIAL_PURCHASE; không dùng receipt 53 là phiếu buyback sau này)
 
 -- Hóa đơn 15 (INV-20260627-01) -- Trịnh Thu Trang (cùng ngày trade-in máy 18, nhập kho ở receipt 35)
-(15, 21, 37290000, 0, 37290000, 3,  'New seal, Full box'),  -- nhập kho 2026-02-10 (receipt 3)
+(15, 21, 37290000, 0, 37290000, 3,  'New seal, Full box', 12),  -- nhập kho 2026-02-10 (receipt 3)
 
--- Hóa đơn 16 (INV-20260713-01) -- Mai Xuân Quý (hôm sau trả lại)
-(16, 25, 33490000, 0, 33490000, 25, 'New seal, Full box'),  -- nhập kho 2026-06-15 (receipt 25, INITIAL_PURCHASE; không dùng receipt 38 là phiếu return sau này)
+-- Hóa đơn 16 (INV-20260713-01) -- Mai Xuân Quý
+(16, 25, 33490000, 0, 33490000, 25, 'New seal, Full box', 12),  -- nhập kho 2026-06-15 (receipt 25, INITIAL_PURCHASE; không dùng receipt 38 là phiếu return sau này)
 
 -- Hóa đơn 17 (INV-20260823-01) -- Phan Anh Dũng (lần 2, cùng ngày trade-in máy 38, nhập kho ở receipt 69)
-(17, 58, 25990000, 0, 25990000, 7,  'New seal, Full box');  -- nhập kho 2026-02-10 (receipt 7)
+(17, 58, 25990000, 0, 25990000, 7,  'New seal, Full box', 24);  -- nhập kho 2026-02-10 (receipt 7)
 

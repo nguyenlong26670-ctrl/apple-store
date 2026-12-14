@@ -88,7 +88,7 @@ create table DeviceCost (
 	received_at DATE NOT NULL, -- thời điểm nhập thiết bị 
 	inventory_cost DECIMAL(15, 2) NOT NULL CHECK (inventory_cost >= 0), -- chi phí nhập thiết bị 
 	purchase_source VARCHAR(100) NOT NULL,
-	receipt_type ENUM('INITIAL_PURCHASE', 'CUSTOMER_RETURN', 'CUSTOMER_TRADE_IN', 'CUSTOMER_BUYBACK') NOT NULL,
+	receipt_type ENUM('INITIAL_PURCHASE', 'CUSTOMER_TRADE_IN', 'CUSTOMER_BUYBACK', 'REPAIR_RESTOCK') NOT NULL,
 
 	UNIQUE (receipt_id, device_id),
 
@@ -168,7 +168,9 @@ create table InvoiceDetail (
 	final_amount decimal(15,2) not null ,
 	receipt_id INT NOT NULL,
     condition_at_sale TEXT,
-
+    warranty_months INT NOT NULL DEFAULT 0, -- số tháng bảo hành (thời gian bảo hành tính từ ngày mua sản phẩm)
+	
+    CHECK (warranty_months >= 0),
 	CHECK (original_selling_price > 0),
 	CHECK (device_discount_amount >= 0),
 	CHECK (device_discount_amount <= original_selling_price),

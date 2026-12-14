@@ -70,11 +70,10 @@ const T=[
 {n:'Device',f:[['PK','device_id','INT'],['','device_identifier','VARCHAR(50)'],['FK','variant_id','INT'],['','condition_description','TEXT'],['','selling_price','DECIMAL(15,2)'],['','status','ENUM']]},
 {n:'Product_Variant',f:[['PK','variant_id','INT'],['FK','product_id','INT'],['','sku','VARCHAR(255)'],['','color','VARCHAR(50)'],['','storage_gb','INT'],['','ram_gb','INT'],['','chip','VARCHAR(50)'],['','screen_size','DECIMAL(4,2)']]},
 {n:'Product',f:[['PK','product_id','INT'],['','product_type','VARCHAR(25)'],['','model_name','VARCHAR(255)']]},
-{n:'Discount',f:[['PK','discount_id','INT'],['','discount_scope','ENUM'],['FK','product_id','INT'],['FK','variant_id','INT'],['FK','device_id','INT'],['','discount_type','ENUM'],['','discount_value','DECIMAL(15,2)'],['','valid_from','DATETIME'],['','valid_to','DATETIME'],['','is_active','BOOLEAN']]},
-{n:'WarrantyExchange',f:[['PK','exchange_id','INT'],['FK','old_device_id','INT'],['FK','new_device_id','INT'],['FK','invoice_detail_id','INT'],['FK','employee_id','INT'],['','exchange_date','DATETIME'],['','exchange_reason','TEXT']]}
+{n:'Discount',f:[['PK','discount_id','INT'],['','discount_scope','ENUM'],['FK','product_id','INT'],['FK','variant_id','INT'],['FK','device_id','INT'],['','discount_type','ENUM'],['','discount_value','DECIMAL(15,2)'],['','valid_from','DATETIME'],['','valid_to','DATETIME'],['','is_active','BOOLEAN']]}
 ];
 // Bố cục 4 cột: cột x = 40, 384, 728, 1072
-const P0=[[40,40],[40,231],[384,40],[728,40],[384,371],[728,371],[1072,371],[1072,562],[1072,813],[728,582],[728,180]];
+const P0=[[40,40],[40,231],[384,40],[728,40],[384,371],[728,371],[1072,371],[1072,562],[1072,813],[728,582]];
 // [bảng cha (phía 1), bảng con (phía N), [[cột cha, cột con], ...]]
 const R=[
 [0,1,[['account_id','account_id']]],
@@ -87,10 +86,7 @@ const R=[
 [8,7,[['product_id','product_id']]],
 [8,9,[['product_id','product_id']]],
 [7,9,[['variant_id','variant_id']]],
-[6,9,[['device_id','device_id']]],
-[6,10,[['device_id','old_device_id'],['device_id','new_device_id']]],
-[4,10,[['invoice_detail_id','invoice_detail_id']]],
-[1,10,[['employee_id','employee_id']]]
+[6,9,[['device_id','device_id']]]
 ];
 T.forEach((t,i)=>{t.x=P0[i][0];t.y=P0[i][1]});
 
